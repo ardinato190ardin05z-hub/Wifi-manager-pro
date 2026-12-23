@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WiFi Manager Pro</title>
+
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: #123c70;
+      color: white;
+      padding: 22px 16px;
+    }
+
+    header h2 {
+      margin: 0 0 7px
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: white;
+      padding: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    nav button {
+      margin: 0;
+      white-space: nowrap;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    nav button.active {
+      background: #1769aa;
+      color: white
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+      padding: 14px
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px #0000000b;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 15px;
+      border-radius: 10px;
+      background: #eaf3ff;
+    }
+
+    .stat small {
+      color: #52657b
+    }
+
+    .stat h3 {
+      margin: 8px 0 0;
+      color: #14528b
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 14px;
+      background: #1769aa;
+      color: white;
+      font-weight: bold;
+      margin: 4px 2px;
+      cursor: pointer;
+    }
+
+    .danger {
+      background: #dc3545
+    }
+
+    .success {
+      background: #15803d
+    }
+
+    .warning {
+      background: #d97706
+    }
+
+    .muted {
+      background: #64748b
+    }
+
+    .section {
+      display: none
+    }
+
+    .section.show {
+      display: block
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 500px;
+    }
+
+    td,
+    th {
+      padding: 11px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f1f5f9
+    }
+
+    .badge {
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .lunas {
+      background: #dcfce7;
+      color: #166534
+    }
+
+    .belum {
+      background: #fef3c7;
+      color: #92400e
+    }
+
+    .terlambat {
+      background: #fee2e2;
+      color: #991b1b
+    }
+
+    .hidden {
+      display: none
+    }
+
+    h3 {
+      color: #174675
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+      font-size: 12px
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h2>📡 WiFi Manager Pro</h2>
+    <div>Manajemen Pelanggan dan Pembayaran WiFi</div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="buka('dashboard',this)">Dashboard</button>
+    <button onclick="buka('pelanggan',this)">Pelanggan</button>
+    <button onclick="buka('tagihan',this)">Tagihan</button>
+    <button onclick="buka('laporan',this)">Laporan</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section show">
+
+      <div class="card">
+        <h3>Dashboard Utama</h3>
+        <p>Ringkasan keuangan dan pelanggan WiFi.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <small>Total Pelanggan</small>
+            <h3 id="totalPelanggan">0</h3>
+          </div>
+          <div class="stat">
+            <small>Sudah Bayar</small>
+            <h3 id="totalLunas">0</h3>
+          </div>
+          <div class="stat">
+            <small>Belum Bayar</small>
+            <h3 id="totalBelum">0</h3>
+          </div>
+          <div class="stat">
+            <small>Total Pemasukan</small>
+            <h3 id="pemasukan">Rp0</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Informasi Tunggakan</h3>
+        <h2 id="tunggakan">Rp0</h2>
+        <p>Total tagihan yang belum dibayar.</p>
+      </div>
+
+      <div class="card">
+        <h3>Tagihan Terbaru</h3>
+        <div id="tagihanTerbaru"></div>
+      </div>
+
+    </section>
+
+    <!-- PELANGGAN -->
+    <section id="pelanggan" class="section">
+
+      <div class="card">
+        <h3>Tambah Pelanggan</h3>
+
+        <label>Nama Pelanggan</label>
+        <input id="nama" placeholder="Masukkan nama pelanggan">
+
+        <label>Nomor WhatsApp</label>
+        <input id="wa" type="tel" placeholder="08xxxxxxxxxx">
+
+        <label>Alamat</label>
+        <input id="alamat" placeholder="Alamat pelanggan">
+
+        <label>Paket WiFi</label>
+        <select id="paket">
+          <option value="100000">5 Mbps - Rp100.000</option>
+          <option value="150000">10 Mbps - Rp150.000</option>
+          <option value="200000">15 Mbps - Rp200.000</option>
+          <option value="250000">20 Mbps - Rp250.000</option>
+          <option value="300000">30 Mbps - Rp300.000</option>
+        </select>
+
+        <label>Tanggal Jatuh Tempo</label>
+        <input id="tempo" type="number" min="1" max="28" value="10">
+
+        <button onclick="simpanPelanggan()">Simpan Pelanggan</button>
+        <button class="muted" onclick="batalEdit()">Batal Edit</button>
+      </div>
+
+      <div class="card">
+        <h3>Daftar Pelanggan</h3>
+        <input id="cari" placeholder="Cari nama pelanggan..." oninput="tampilkanPelanggan()">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Paket</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="daftarPelanggan"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAGIHAN -->
+    <section id="tagihan" class="section">
+
+      <div class="card">
+        <h3>Buat Tagihan Bulanan</h3>
+        <p>Buat tagihan untuk semua pelanggan aktif pada bulan tertentu.</p>
+
+        <label>Bulan Tagihan</label>
+        <input id="bulan" type="month">
+
+        <button onclick="buatTagihan()">Buat Tagihan</button>
+      </div>
+
+      <div class="card">
+        <h3>Daftar Tagihan</h3>
+
+        <input id="cariTagihan" placeholder="Cari nama pelanggan..." oninput="tampilkanTagihan()">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Periode</th>
+                <th>Jumlah</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="daftarTagihan"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="laporan" class="section">
+
+      <div class="card">
+        <h3>Laporan Keuangan</h3>
+        <div class="stats">
+          <div class="stat">
+            <small>Total Transaksi</small>
+            <h3 id="jmlTransaksi">0</h3>
+          </div>
+          <div class="stat">
+            <small>Total Pendapatan</small>
+            <h3 id="totalPendapatan">Rp0</h3>
+          </div>
+        </div>
+        <button onclick="window.print()">Cetak Laporan</button>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Pembayaran</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Tanggal</th>
+                <th>Jumlah</th>
+                <th>Periode</th>
+              </tr>
+            </thead>
+            <tbody id="riwayat"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <footer>
+    WiFi Manager Pro | Sistem Manajemen Pembayaran WiFi
+  </footer>
+
+  <script>
+    // ==================================
+    // DATABASE LOCAL STORAGE
+    // ==================================
+
+    let pelanggan = JSON.parse(
+      localStorage.getItem("wifi_pelanggan") || "[]"
+    );
+
+    let tagihan = JSON.parse(
+      localStorage.getItem("wifi_tagihan") || "[]"
+    );
+
+    let transaksi = JSON.parse(
+      localStorage.getItem("wifi_transaksi") || "[]"
+    );
+
+    let editId = null;
+
+    function simpanDatabase() {
+      localStorage.setItem("wifi_pelanggan", JSON.stringify(pelanggan));
+      localStorage.setItem("wifi_tagihan", JSON.stringify(tagihan));
+      localStorage.setItem("wifi_transaksi", JSON.stringify(transaksi));
+    }
+
+    // ==================================
+    // FUNGSI BANTU
+    // ==================================
+
+    function rupiah(angka) {
+      return "Rp" + Number(angka).toLocaleString("id-ID");
+    }
+
+    function idBaru() {
+      return Date.now().toString() + Math.random().toString(16).slice(2, 6);
+    }
+
+    function aman(teks) {
+      return String(teks).replace(/[&<>"']/g, function(c) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        } [c];
+      });
+    }
+
+    function buka(id, tombol) {
+      document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("show");
+      });
+      document.getElementById(id).classList.add("show");
+
+      document.querySelectorAll("nav button").forEach(b => {
+        b.classList.remove("active");
+      });
+      tombol.classList.add("active");
+      updateSemua();
+    }
+
+    // ==================================
+    // MENGELOLA PELANGGAN
+    // ==================================
+
+    function simpanPelanggan() {
+
+      let nama = document.getElementById("nama").value.trim();
+      let wa = document.getElementById("wa").value.trim();
+      let alamat = document.getElementById("alamat").value.trim();
+      let paket = Number(document.getElementById("paket").value);
+      let tempo = Number(document.getElementById("tempo").value);
+
+      if (!nama || !wa || !alamat) {
+        alert("Semua data harus diisi!");
+        return;
+      }
+
+      if (!/^[0-9+ -]{8,16}$/.test(wa)) {
+        alert("Nomor WhatsApp tidak valid!");
+        return;
+      }
+
+      if (!Number.isFinite(paket) || paket <= 0) {
+        alert("Harga paket tidak valid!");
+        return;
+      }
+
+      if (!Number.isInteger(tempo) || tempo < 1 || tempo > 28) {
+        alert("Tanggal jatuh tempo harus 1-28!");
+        return;
+      }
+
+      if (editId) {
+        let p = pelanggan.find(x => x.id === editId);
+        if (p) {
+          p.nama = nama;
+          p.wa = wa;
+          p.alamat = alamat;
+          p.paket = paket;
+          p.tempo = tempo;
+        }
+        editId = null;
+      } else {
+        pelanggan.push({
+          id: idBaru(),
+          nama,
+          wa,
+          alamat,
+          paket,
+          tempo
+        });
+      }
+
+      simpanDatabase();
+      kosongkanForm();
+      updateSemua();
+      alert("Data pelanggan berhasil disimpan!");
+    }
+
+    function kosongkanForm() {
+      ["nama", "wa", "alamat"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("tempo").value = 10;
+    }
+
+    function batalEdit() {
+      editId = null;
+      kosongkanForm();
+    }
+
+    function editPelanggan(id) {
+
+      let p = pelanggan.find(x => x.id === id);
+      if (!p) return;
+
+      editId = id;
+
+      document.getElementById("nama").value = p.nama;
+      document.getElementById("wa").value = p.wa;
+      document.getElementById("alamat").value = p.alamat;
+      document.getElementById("paket").value = p.paket;
+      document.getElementById("tempo").value = p.tempo;
+
+      document.querySelectorAll("nav button")[1].click();
+    }
+
+    function hapusPelanggan(id) {
+
+      if (!confirm("Hapus pelanggan ini?")) return;
+
+      pelanggan = pelanggan.filter(p => p.id !== id);
+
+      simpanDatabase();
+      updateSemua();
+    }
+
+    // ==================================
+    // MENAMPILKAN PELANGGAN
+    // ==================================
+
+    function tampilkanPelanggan() {
+
+      let cari = document.getElementById("cari").value.toLowerCase();
+
+      let hasil = pelanggan.filter(p =>
+        p.nama.toLowerCase().includes(cari)
+      );
+
+      let html = "";
+
+      hasil.forEach(p => {
+        html += `
+  <tr>
+   <td>${aman(p.nama)}</td>
+   <td>${p.paket/1000} Mbps</td>
+   <td>${rupiah(p.paket)}</td>
+   <td>
+    <button onclick="editPelanggan('${p.id}')">Edit</button>
+    <button class="danger" onclick="hapusPelanggan('${p.id}')">Hapus</button>
+   </td>
+  </tr>`;
+      });
+
+      document.getElementById("daftarPelanggan").innerHTML =
+        html || '<tr><td colspan="4">Belum ada pelanggan.</td></tr>';
+    }
+
+    // ==================================
+    // MEMBUAT TAGIHAN
+    // ==================================
+
+    function buatTagihan() {
+
+      let bulan = document.getElementById("bulan").value;
+
+      if (!bulan) {
+        alert("Pilih bulan tagihan!");
+        return;
+      }
+
+      if (pelanggan.length === 0) {
+        alert("Tambahkan pelanggan terlebih dahulu!");
+        return;
+      }
+
+      let jumlah = 0;
+
+      // LOOPING MEMPROSES PELANGGAN
+      for (let p of pelanggan) {
+
+        let sudahAda = tagihan.some(t =>
+          t.pelangganId === p.id && t.periode === bulan
+        );
+
+        if (!sudahAda) {
+
+          let [tahun, bln] = bulan.split("-").map(Number);
+
+          let jatuhTempo = new Date(
+            tahun, bln - 1, p.tempo
+          );
+
+          tagihan.push({
+            id: idBaru(),
+            pelangganId: p.id,
+            nama: p.nama,
+            periode: bulan,
+            jumlah: p.paket,
+            jatuhTempo: jatuhTempo.toISOString().slice(0, 10),
+            status: "Belum Bayar"
+          });
+
+          jumlah++;
+        }
+      }
+
+      simpanDatabase();
+      updateSemua();
+
+      alert(jumlah + " tagihan berhasil dibuat.");
+    }
+
+    // ==================================
+    // STATUS TAGIHAN
+    // ==================================
+
+    function statusTagihan(t) {
+
+      if (t.status === "Lunas") {
+        return "Lunas";
+      }
+
+      let sekarang = new Date();
+      sekarang.setHours(0, 0, 0, 0);
+
+      let jatuh = new Date(t.jatuhTempo + "T00:00:00");
+
+      if (sekarang > jatuh) {
+        return "Terlambat";
+      }
+
+      return "Belum Bayar";
+    }
+
+    // ==================================
+    // PEMBAYARAN
+    // ==================================
+
+    function bayar(id) {
+
+      let t = tagihan.find(x => x.id === id);
+
+      if (!t || t.status === "Lunas") return;
+
+      if (!confirm("Konfirmasi pembayaran " + rupiah(t.jumlah) + "?")) return;
+
+      t.status = "Lunas";
+
+      transaksi.push({
+        id: idBaru(),
+        pelangganId: t.pelangganId,
+        nama: t.nama,
+        tanggal: new Date().toLocaleDateString("id-ID"),
+        jumlah: t.jumlah,
+        periode: t.periode
+      });
+
+      simpanDatabase();
+      updateSemua();
+
+      alert("Pembayaran berhasil dicatat!");
+
+      cetakBukti(t);
+    }
+
+    function cetakBukti(t) {
+
+      let p = pelanggan.find(x => x.id === t.pelangganId);
+
+      let w = window.open("", "_blank");
+
+      if (!w) {
+        alert("Izinkan pop-up browser untuk mencetak bukti.");
+        return;
+      }
+
+      w.document.write(`
+ <html><head><title>Bukti Pembayaran</title>
+ <style>
+ body{font-family:Arial;padding:30px}
+ .box{border:1px solid #ddd;padding:20px;max-width:400px;margin:auto}
+ </style></head><body>
+ <div class="box">
+ <h2>BUKTI PEMBAYARAN WIFI</h2>
+ <hr>
+ <p>Pelanggan: ${aman(t.nama)}</p>
+ <p>Alamat: ${aman(p?p.alamat:"-")}</p>
+ <p>Periode: ${aman(t.periode)}</p>
+ <p>Jumlah: ${rupiah(t.jumlah)}</p>
+ <p>Status: LUNAS</p>
+ <p>Tanggal: ${new Date().toLocaleDateString("id-ID")}</p>
+ <hr>
+ <p>Terima kasih telah melakukan pembayaran.</p>
+ </div>
+ <script>window.onload=function(){window.print()}<\/script>
+ </body></html>
+ `);
+
+      w.document.close();
+    }
+
+    // ==================================
+    // TAMPILKAN TAGIHAN
+    // ==================================
+
+    function tampilkanTagihan() {
+
+      let cari = document.getElementById("cariTagihan").value.toLowerCase();
+
+      let hasil = tagihan.filter(t =>
+        t.nama.toLowerCase().includes(cari)
+      );
+
+      let html = "";
+
+      // LOOPING
+      for (let t of hasil) {
+
+        let status = statusTagihan(t);
+
+        let kelas = status === "Lunas" ? "lunas" :
+          status === "Terlambat" ? "terlambat" : "belum";
+
+        html += `
+  <tr>
+   <td>${aman(t.nama)}</td>
+   <td>${aman(t.periode)}</td>
+   <td>${rupiah(t.jumlah)}</td>
+   <td><span class="badge ${kelas}">${status}</span></td>
+   <td>
+   ${t.status!=="Lunas"?
+   `<button class="success" onclick="bayar('${t.id}')">Bayar</button>`:
+   "Selesai"}
+   </td>
+  </tr>`;
+      }
+
+      document.getElementById("daftarTagihan").innerHTML =
+        html || '<tr><td colspan="5">Belum ada tagihan.</td></tr>';
+    }
+
+    // ==================================
+    // DASHBOARD DAN LAPORAN
+    // ==================================
+
+    function updateSemua() {
+
+      let lunas = tagihan.filter(t => t.status === "Lunas").length;
+      let belum = tagihan.filter(t => t.status !== "Lunas").length;
+
+      let pendapatan = transaksi.reduce((total, t) =>
+        total + t.jumlah, 0);
+
+      let tunggakan = tagihan
+        .filter(t => t.status !== "Lunas")
+        .reduce((total, t) => total + t.jumlah, 0);
+
+      document.getElementById("totalPelanggan").textContent = pelanggan.length;
+      document.getElementById("totalLunas").textContent = lunas;
+      document.getElementById("totalBelum").textContent = belum;
+      document.getElementById("pemasukan").textContent = rupiah(pendapatan);
+      document.getElementById("tunggakan").textContent = rupiah(tunggakan);
+
+      document.getElementById("jmlTransaksi").textContent = transaksi.length;
+      document.getElementById("totalPendapatan").textContent = rupiah(pendapatan);
+
+      tampilkanPelanggan();
+      tampilkanTagihan();
+
+      let html = "";
+
+      tagihan.slice(-5).reverse().forEach(t => {
+        html += `<p>${aman(t.nama)} - ${aman(t.periode)} - ${rupiah(t.jumlah)}</p>`;
+      });
+
+      document.getElementById("tagihanTerbaru").innerHTML =
+        html || "Belum ada tagihan.";
+
+      let rows = "";
+
+      transaksi.slice().reverse().forEach(t => {
+        rows += `
+  <tr>
+   <td>${aman(t.nama)}</td>
+   <td>${aman(t.tanggal)}</td>
+   <td>${rupiah(t.jumlah)}</td>
+   <td>${aman(t.periode)}</td>
+  </tr>`;
+      });
+
+      document.getElementById("riwayat").innerHTML =
+        rows || '<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+    }
+
+    // ==================================
+    // INISIALISASI
+    // ==================================
+
+    let sekarang = new Date();
+
+    document.getElementById("bulan").value =
+      sekarang.getFullYear() + "-" +
+      String(sekarang.getMonth() + 1).padStart(2, "0");
+
+    updateSemua();
+  </script>
+</body>
+
+</html>
